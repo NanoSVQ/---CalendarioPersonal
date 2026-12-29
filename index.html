@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <title>Calendario</title>
@@ -8,7 +8,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Calendario">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- Sin "black-translucent": en iOS 26 y 27 deja una franja vacía abajo en la app instalada -->
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -18,11 +20,13 @@
   --fondo:light-dark(#fff,#000);--panel:light-dark(#f3f3f4,#19191b);--finde:light-dark(#eaeaec,#212123);
   --tinta:light-dark(#111,#f5f5f5);--suave:light-dark(#5c5c62,#a2a2a9);--linea:light-dark(#d2d2d6,#38383c);
   --alto:light-dark(#fff,#2a2a2d);--festivo:light-dark(#cbd7ff,#1f2a55);--mal:light-dark(#b3261e,#ff8a80);--bien:light-dark(#1b7a3d,#6fdc8c);
+  --fuera:.1;--fuerap:10%;--cols:repeat(7,minmax(0,1fr));
   --abajo:env(safe-area-inset-bottom,0px);--nav:56px;
   font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
+html{background:var(--fondo)}
 body{margin:0;background:var(--fondo);color:var(--tinta);font-size:15px;line-height:1.35;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 body:has(dialog[open]){overflow:hidden}
 button,input,textarea,select{font:inherit;color:inherit}
@@ -46,18 +50,23 @@ h1,h2,h3,p{margin:0}
 
 /* mes */
 .mes{flex:1;display:flex;flex-direction:column;background:var(--panel);border-radius:18px 18px 0 0;overflow:hidden;touch-action:pan-y}
-.sem{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:12px;font-weight:600;color:var(--suave)}
-.sem span{padding:5px 0 3px}.sem span:nth-child(n+6){background:var(--finde)}
-.dias{flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(88px,auto)}
+.sem{display:grid;grid-template-columns:var(--cols);text-align:center;font-size:12px;font-weight:600;color:var(--suave)}
+.sem span{padding:5px 0 3px}.sem .f{background:var(--finde)}
+.dias{flex:1;display:grid;grid-template-columns:var(--cols);grid-auto-rows:minmax(88px,auto)}
 .dia{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:2px;padding:2px 1px 3px;border-top:1px solid var(--linea);text-align:center;outline-offset:-2px!important}
 .dia.fs{background:var(--finde)}.dia.fe{background:var(--festivo)}
 .dia .n{align-self:center;min-width:23px;height:19px;line-height:19px;border-radius:10px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;position:relative;margin-bottom:3px}
 .dia .n.nota::after{content:"";position:absolute;left:50%;bottom:-4px;width:3px;height:3px;margin-left:-1.5px;border-radius:50%;background:var(--suave)}
 .dia.hoy-d .n{background:var(--tinta);color:var(--fondo)}
 .dia.sel{box-shadow:inset 0 0 0 2px var(--tinta)}
-.dia.fuera>*{opacity:.35}.dia.fuera.fe{background:color-mix(in srgb,var(--festivo) 45%,var(--panel))}
+.dia.fuera>*{opacity:var(--fuera)}.dia.fuera.fe{background:color-mix(in srgb,var(--festivo) max(18%,var(--fuerap)),var(--panel))}
+.dia.hoy-c{background:var(--tinta);color:var(--fondo)}.dia.hoy-c.sel{box-shadow:inset 0 0 0 1.5px var(--tinta),inset 0 0 0 3px var(--fondo)}
+.ns{border-top:1px solid var(--linea);font-size:9.5px;font-weight:600;color:var(--suave);text-align:center;padding-top:5px;font-variant-numeric:tabular-nums}
+.con{border-radius:4px 4px 0 0!important}
+.hora{flex:none;margin-top:-2px;height:13px;line-height:13px;font-size:9.5px;font-weight:600;border-radius:0 0 4px 4px;font-variant-numeric:tabular-nums;color:var(--tinta)}
+.ficha.pt{display:flex;align-items:center;gap:3px;padding:0 2px;font-size:10.5px;font-weight:600;box-shadow:none;border-radius:0;text-align:left}.ficha.pt i{width:6px;height:6px;border-radius:50%;flex:none}
 .ficha{display:block;flex:none;height:15px;line-height:15px;border-radius:4px;font-size:11.5px;overflow:hidden;white-space:nowrap;box-shadow:inset 0 0 0 1px light-dark(#0002,transparent)}
-.ficha.ev{border-radius:8px;font-size:10.5px;font-weight:600;line-height:13px;border:1px solid var(--linea);background:var(--alto);padding:0 3px}
+.ficha.ev{border-radius:8px;font-size:10.5px;font-weight:600;line-height:13px;border:1px solid var(--linea);background:var(--alto);color:var(--tinta);padding:0 3px}
 .ficha.ev.emo{font-size:11px}
 .ficha.t{font-size:10.5px;font-weight:700;padding:0 3px}
 
@@ -93,6 +102,22 @@ h1,h2,h3,p{margin:0}
 .caja input:not([type=checkbox]){color:var(--tinta)}
 .campo{width:100%;min-height:46px;font-size:16px;padding:10px 12px;border-radius:11px;border:1px solid var(--linea);background:var(--alto)}
 .vacio{padding:18px 14px;color:var(--suave)}
+
+/* ajustes */
+.opc{display:grid;gap:7px;padding:11px 14px}.opc+.opc,.opc+.linea,.linea+.opc{border-top:1px solid var(--linea)}
+.opc>span{display:flex;justify-content:space-between}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;padding:3px;border-radius:12px;background:var(--fondo)}
+.seg button{min-height:38px;border-radius:9px;font-size:14px;font-weight:600;color:var(--suave);padding:2px 4px;line-height:1.15}
+.seg button[aria-pressed=true]{background:var(--tinta);color:var(--fondo)}
+input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--tinta)}
+.muestra{border-radius:14px;overflow:hidden;background:var(--panel);--cols:repeat(5,minmax(0,1fr));grid-auto-rows:auto}
+.muestra .dia{border-top:0;min-height:88px;cursor:default}
+.pagina h2{font-size:18px;margin-top:6px}
+details.grupo summary{min-height:46px;padding:0 14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}
+details.grupo summary::-webkit-details-marker{display:none}
+details.grupo summary::after{content:"";width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0}details[open].grupo summary::after{transform:rotate(-135deg);margin-top:4px}
+details.grupo .linea{border-top:1px solid var(--linea)}.linea small{display:block;color:var(--suave);font-size:13px}
+.linea .marca{width:24px;height:24px;margin:0;flex:none;accent-color:#2f9e55}.linea>span.ancho{flex:1}
 
 /* fichas emergentes */
 dialog{border:0;padding:0;color:var(--tinta);background:var(--fondo);width:min(480px,100%);max-width:none;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 20px);margin:auto auto 0;border-radius:22px 22px 0 0;overflow-y:auto;overscroll-behavior:contain}
@@ -145,6 +170,7 @@ dialog::backdrop{background:#0009}
   .lado .tapa{padding-left:0;background:none;position:static}.lado .cuerpo{padding:0}.lado [data-cerrar]{display:none}
   .cab{padding-top:10px}
   .dia{padding:3px 5px 5px}.dia:hover{box-shadow:inset 0 0 0 1px var(--suave)}.dia.sel{box-shadow:inset 0 0 0 2px var(--tinta)}
+  .ficha.pt{font-size:12px}.hora{height:16px;line-height:16px;font-size:11px}.muestra .dia:hover{box-shadow:none}
   .ficha{height:18px;line-height:18px;font-size:14px}.ficha.ev{font-size:12px;line-height:16px;border-radius:9px;text-overflow:ellipsis}.ficha.t{font-size:12px}
   .lapiz{right:396px;bottom:36px}
   .pintar{left:104px;right:380px;bottom:20px;border:1px solid var(--linea);border-radius:18px;padding-bottom:12px}
@@ -165,7 +191,7 @@ dialog::backdrop{background:#0009}
     </header>
     <button class="estado" id="estado"><i></i><span></span></button>
     <section class="mes" id="mes" aria-label="Mes">
-      <div class="sem" aria-hidden="true"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+      <div class="sem" id="sem" aria-hidden="true"></div>
       <div class="dias" id="dias"></div>
     </section>
     <aside class="lado" id="lado" aria-label="Día seleccionado"></aside>
@@ -189,13 +215,15 @@ dialog::backdrop{background:#0009}
 <script>
 {
 const VERSION = '20261229';
-const REVISION = 2;               // cambios publicados el mismo día
+const REVISION = 4;               // cambios publicados el mismo día
 const DEMO = false;               // true solo en la vista previa: usa datos inventados y no guarda nada
 const ZONA = 'Europe/Madrid';
 const COLORES = ['#e5533f','#9b4db5','#7de383','#f7f7f7','#6fc0f2','#fbe18f','#f5c063','#dcdcdc','#e794b0','#2f6fde','#1fa79a','#6b6b73'];
 const EMOJIS = ['🚒','🎉','📚','🏋🏽','💉','🩺','✈️','🏖️','🚗','🎂','⚽','🛒','🔧','📈','🏠','❤️'];
 const MESES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-const TABLAS = ['registros','plantillas','mejoras'];
+const TABLAS = ['registros','plantillas','mejoras','ajustes','festivos'];
+const SERVIDOR_MIN = 4;           // revisión mínima de Codigo.gs
+const AJUSTES = {visibilidad: '10', hoy: 'casilla', color: 'vibrante', turno: 'simple', evento: 'recuadro', semanas: 'no', festivos: 'si', sinFestivo: ''};
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -213,12 +241,12 @@ const emoji1 = s => { s = (s || '').trim(); if (!s) return ''; return window.Int
 
 /* ---------- datos ---------- */
 const semilla = () => {
-  const d = {registros: {}, plantillas: {}, mejoras: {}};
+  const d = {registros: {}, plantillas: {}, mejoras: {}, ajustes: {}, festivos: {}};
   [['rojo','Turno rojo','#e5533f','🚒'],['morado','Turno morado','#9b4db5','🚒'],['verde','Turno verde','#7de383','🚒'],['blanco','Turno blanco','#f7f7f7','🚒'],['azul','Turno azul','#6fc0f2','🚒'],
    ['festivo','Festivo','#fbe18f','🎉'],['estudio','Estudio','#f5c063','📚'],['entreno','Entreno','#dcdcdc','🏋🏽'],['rosa','Turno rosa','#e794b0','💉']]
   .forEach(([k, nombre, color, emoji], i) => { const id = 'tpl-' + k; d.plantillas[id] = {id, nombre, color, emoji, todoElDia: true, inicio: '', fin: '', orden: i, modificado: 0, borrado: false, _p: 1}; });
   [['pushover','Tuya','Avisos por Pushover'],['rotaciones','Claude','Rotaciones: definir un ciclo de turnos y aplicarlo a varios meses de una vez'],['repetir','Claude','Eventos que se repiten cada semana, mes o año'],
-   ['buscar','Claude','Buscador por título, nota o ubicación'],['informes','Claude','Resumen mensual: número de turnos de cada tipo y horas'],['varios','Claude','Eventos de varios días seguidos, como unas vacaciones'],['widget','Claude','Widget del mes en la pantalla de inicio con Scriptable']]
+   ['buscar','Claude','Buscador por título, nota o ubicación'],['informes','Claude','Resumen mensual: número de turnos de cada tipo y horas'],['varios','Claude','Eventos de varios días seguidos, como unas vacaciones'],['widget','Claude','Widget del mes en la pantalla de inicio con Scriptable'],['orden','Claude','Elegir el orden de las entradas de cada día']]
   .forEach(([k, autor, texto]) => { const id = 'mej-' + k; d.mejoras[id] = {id, autor, texto, hecha: false, modificado: 0, borrado: false, _p: 1}; });
   return d;
 };
@@ -226,7 +254,14 @@ const lee = (k, x) => { if (DEMO) return x; try { return JSON.parse(localStorage
 let guardaMal = false;
 const escribe = (k, v) => { if (DEMO) return; try { localStorage.setItem(k, JSON.stringify(v)); guardaMal = false; } catch { guardaMal = true; } };
 let datos = lee('calendario.datos', null) || semilla();
-let cfg = Object.assign({url: '', clave: '', desde: 0, ultima: 0, festivos: true}, lee('calendario.cfg', {}));
+let cfg = Object.assign({url: '', clave: '', desde: 0, ultima: 0, tema: 'oscuro'}, lee('calendario.cfg', {}));
+{ // datos guardados por versiones anteriores
+  const s = semilla(); TABLAS.forEach(t => datos[t] ??= {});
+  datos.mejoras['mej-orden'] ??= s.mejoras['mej-orden'];
+  if (cfg.festivos === false && !datos.ajustes.festivos) datos.ajustes.festivos = {id: 'festivos', valor: 'no', borrado: false, modificado: Date.now(), _p: 1};
+  delete cfg.festivos;
+}
+const aj = k => datos.ajustes[k] && !datos.ajustes[k].borrado ? datos.ajustes[k].valor : AJUSTES[k];
 const guardaDatos = () => escribe('calendario.datos', datos);
 const guardaCfg = () => escribe('calendario.cfg', cfg);
 const vivos = t => Object.values(datos[t]).filter(x => !x.borrado);
@@ -255,9 +290,14 @@ function festivos(a) {
   const g = a % 19, c = Math.floor(a / 100), h = (c - Math.floor(c / 4) - Math.floor((8 * c + 13) / 25) + 19 * g + 15) % 30,
     i = h - Math.floor(h / 28) * (1 - Math.floor(29 / (h + 1)) * Math.floor((21 - g) / 11)), j = (a + Math.floor(a / 4) + i + 2 - c + Math.floor(c / 4)) % 7,
     l = i - j, mm = 3 + Math.floor((l + 40) / 44), pascua = `${a}-${p2(mm)}-${p2(l + 28 - 31 * Math.floor(mm / 4))}`;
-  return cacheFest[a] = {[`${a}-01-01`]:'Año Nuevo',[`${a}-01-06`]:'Reyes',[`${a}-02-28`]:'Día de Andalucía',[mas(pascua,-3)]:'Jueves Santo',[mas(pascua,-2)]:'Viernes Santo',[`${a}-05-01`]:'Día del Trabajo',[`${a}-08-15`]:'Asunción',[`${a}-10-12`]:'Fiesta Nacional',[`${a}-11-01`]:'Todos los Santos',[`${a}-12-06`]:'Constitución',[`${a}-12-08`]:'Inmaculada',[`${a}-12-25`]:'Navidad'};
+  return cacheFest[a] = [['ano', `${a}-01-01`, 'Año Nuevo'], ['reyes', `${a}-01-06`, 'Reyes'], ['andalucia', `${a}-02-28`, 'Día de Andalucía'], ['jueves', mas(pascua, -3), 'Jueves Santo'], ['viernes', mas(pascua, -2), 'Viernes Santo'], ['trabajo', `${a}-05-01`, 'Día del Trabajo'], ['asuncion', `${a}-08-15`, 'Asunción'], ['hispanidad', `${a}-10-12`, 'Fiesta Nacional'], ['santos', `${a}-11-01`, 'Todos los Santos'], ['constitucion', `${a}-12-06`, 'Constitución'], ['inmaculada', `${a}-12-08`, 'Inmaculada'], ['navidad', `${a}-12-25`, 'Navidad']];
 }
-const festivo = f => cfg.festivos ? festivos(+f.slice(0, 4))[f] : '';
+const sinFestivo = () => aj('sinFestivo').split(',').filter(Boolean);
+function festivo(f) {
+  if (aj('festivos') !== 'si') return '';
+  const no = sinFestivo();
+  return [...festivos(+f.slice(0, 4)).filter(x => x[1] === f && !no.includes(x[0])).map(x => x[2]), ...vivos('festivos').filter(x => x.fecha === f || x.cadaAnio && f >= x.fecha && x.fecha.slice(5) === f.slice(5)).map(x => x.nombre)].join(', ');
+}
 
 /* ---------- estado de pantalla ---------- */
 let vista = 'mes', sel = hoy(), pincel = '', pintando = false, ver = {a: +sel.slice(0, 4), m: +sel.slice(5, 7) - 1};
@@ -271,18 +311,40 @@ const minutos = h => +h.slice(0, 2) * 60 + +h.slice(3, 5);
 function duracion(r) { if (r.todoElDia || !r.inicio || !r.fin) return ''; let m = minutos(r.fin) - minutos(r.inicio); if (m <= 0) m += 1440; return [m >= 60 && `${Math.floor(m / 60)} h`, m % 60 && `${m % 60} min`].filter(Boolean).join(' '); }
 const horas = r => r.todoElDia || !r.inicio ? 'Todo el día' : `${r.inicio} a ${r.fin}${minutos(r.fin) <= minutos(r.inicio) ? ' del día siguiente' : ''}`;
 
+function tono(c) {
+  if (!col(c)) return '';
+  if (aj('color') === 'discreto') return `background:color-mix(in srgb,${c} 34%,var(--panel));border-color:color-mix(in srgb,${c} 55%,var(--panel));color:var(--tinta)`;
+  if (aj('color') === 'pastel') c = '#' + [1, 3, 5].map(i => Math.round(parseInt(c.slice(i, i + 2), 16) * .5 + 127).toString(16).padStart(2, '0')).join('');
+  return pinta(c);
+}
 function fichaMes(r) {
-  if (r.clase === 'turno') return `<span class="ficha${r.emoji ? '' : ' t'}" style="${pinta(r.color) || 'background:var(--linea)'}">${esc(r.emoji || r.titulo)}</span>`;
-  return `<span class="ficha ev${r.emoji ? ' emo' : ''}" style="${pinta(r.color)}">${esc(r.emoji || r.titulo)}</span>`;
+  const txt = esc(r.emoji || r.titulo);
+  if (r.clase === 'turno') {
+    const h = aj('turno') === 'hora' && !r.todoElDia && r.inicio;
+    return `<span class="ficha${r.emoji ? '' : ' t'}${h ? ' con' : ''}" style="${tono(r.color) || 'background:var(--linea)'}">${txt}</span>${h ? `<span class="hora" style="background:color-mix(in srgb,${col(r.color) || 'var(--linea)'} 25%,var(--panel))">${esc(r.inicio)}</span>` : ''}`;
+  }
+  if (aj('evento') === 'punto') return `<span class="ficha pt"><i style="background:${col(r.color) || 'var(--suave)'}"></i>${txt}</span>`;
+  return `<span class="ficha ev${r.emoji ? ' emo' : ''}" style="${tono(r.color)}">${txt}</span>`;
+}
+const claseHoy = () => aj('hoy') === 'casilla' ? 'hoy-c' : 'hoy-d';
+function semanaIso(f) { const d = deIso(f); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7); const e = new Date(d.getFullYear(), 0, 4, 12); return 1 + Math.round(((d - e) / 864e5 - 3 + (e.getDay() + 6) % 7) / 7); }
+function aplicaAspecto() {
+  const t = {oscuro: 'dark', claro: 'light'}[cfg.tema], r = document.documentElement, v = Math.min(100, Math.max(5, +aj('visibilidad') || 10));
+  if (t) r.dataset.theme = t; else delete r.dataset.theme;
+  r.style.setProperty('--fuera', v / 100); r.style.setProperty('--fuerap', v + '%');
+  document.querySelector('meta[name=theme-color]').content = (t ? t === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches) ? '#000000' : '#ffffff';
 }
 function dibujaMes() {
   const {a, m} = ver, ini = new Date(a, m, 1, 12), hueco = (ini.getDay() + 6) % 7, total = Math.ceil((hueco + new Date(a, m + 1, 0).getDate()) / 7) * 7;
   const desde = mas(iso(ini), -hueco), h = hoy(), hasta = mas(desde, total - 1), regs = vivos('registros').filter(r => r.fecha >= desde && r.fecha <= hasta);
   $('titulo').innerHTML = `${MESES[m]} <small>${a}</small>`;
+  const ns = aj('semanas') === 'si';
+  $('mes').style.setProperty('--cols', (ns ? '20px ' : '') + 'repeat(7,minmax(0,1fr))');
+  $('sem').innerHTML = (ns ? '<span></span>' : '') + [...'LMXJVSD'].map((d, i) => `<span${i > 4 ? ' class="f"' : ''}>${d}</span>`).join('');
   $('dias').innerHTML = Array.from({length: total}, (_, i) => {
-    const f = mas(desde, i), rs = delDia(f, regs), fe = festivo(f), cl = ['dia', i % 7 > 4 && 'fs', fe && 'fe', +f.slice(5, 7) !== m + 1 && 'fuera', f === h && 'hoy-d', f === sel && 'sel'].filter(Boolean).join(' ');
+    const f = mas(desde, i), rs = delDia(f, regs), fe = festivo(f), cl = ['dia', i % 7 > 4 && 'fs', fe && 'fe', +f.slice(5, 7) !== m + 1 && 'fuera', f === h && claseHoy(), f === sel && 'sel'].filter(Boolean).join(' ');
     const dice = [largo(f), f === h && 'hoy', fe, ...rs.map(r => r.titulo || r.emoji)].filter(Boolean).join(', ');
-    return `<button class="${cl}" data-f="${f}" aria-label="${esc(dice)}"><span class="n${rs.some(r => r.nota || r.ubicacion) ? ' nota' : ''}">${+f.slice(8)}</span>${rs.map(fichaMes).join('')}</button>`;
+    return `${ns && i % 7 === 0 ? `<span class="ns" aria-label="Semana ${semanaIso(f)}">${semanaIso(f)}</span>` : ''}<button class="${cl}" data-f="${f}" aria-label="${esc(dice)}"><span class="n${rs.some(r => r.nota || r.ubicacion) ? ' nota' : ''}">${+f.slice(8)}</span>${rs.map(fichaMes).join('')}</button>`;
   }).join('');
 }
 function htmlDia() {
@@ -313,17 +375,41 @@ function dibujaUpgrades() {
   $('v-upgrades').innerHTML = `<header class="cab"><h1>Upgrades</h1></header><div class="pagina"><form class="caja" id="f-mejora"><label class="c" for="mejora">Tu idea para la próxima versión<input class="campo" id="mejora" maxlength="300" autocomplete="off" value="${esc(txt)}"></label><button class="boton">Añadir idea</button></form>
   <div class="lista">${ms.map(x => `<div class="fila"><input class="sw" type="checkbox" data-hecha="${esc(x.id)}" ${x.hecha ? 'checked' : ''} aria-label="Hecha: ${esc(x.texto)}"><span class="txt"><strong>${esc(x.texto)}</strong><span>${x.autor === 'Claude' ? 'Propuesta de Claude' : 'Idea tuya'}${x.hecha ? ', hecha' : ''}</span></span><button class="redondo" data-quita="${esc(x.id)}" aria-label="Quitar: ${esc(x.texto)}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('')}</div></div>`;
 }
+const seg = (k, nombre, ops, v = aj(k)) => `<div class="opc" role="group" aria-label="${nombre}"><span>${nombre}</span><div class="seg">${ops.map(([o, t]) => `<button type="button" id="aj-${k}-${o}" data-aj="${k}" data-v="${o}" aria-pressed="${v === o}">${t}</button>`).join('')}</div></div>`;
+function dibujaAspecto() {
+  const foco = document.activeElement?.id, D = (n, cl, ...rs) => `<div class="dia ${cl}"><span class="n">${n}</span>${rs.map(fichaMes).join('')}</div>`;
+  const T = (color, emoji, inicio) => ({clase: 'turno', color, emoji, titulo: '', todoElDia: !inicio, inicio}), E = (titulo, color = '') => ({clase: 'evento', color, emoji: '', titulo});
+  $('aj-vista').innerHTML = `<h2>Aspecto</h2>
+  <div class="dias muestra" aria-hidden="true">${D(8, 'fe', T('#fbe18f', '🎉'))}${D(9, '', T('#e5533f', '🚒', '08:00'), E('Dentista'))}${D(10, claseHoy(), T('#6fc0f2', '🚒'), E('Cena', '#2f6fde'))}${D(11, 'fs', T('#9b4db5', '🚒', '20:00'))}${D(1, 'fuera', T('#e5533f', '🚒'), E('Cita'))}</div>
+  <div class="grupo">${seg('tema', 'Modo oscuro', [['oscuro', 'Activado'], ['claro', 'Desactivado'], ['sistema', 'Como el móvil']], cfg.tema)}
+  <label class="opc"><span>Mes anterior y siguiente<b id="vis-n">${esc(aj('visibilidad'))} %</b></span><input type="range" id="vis" min="5" max="100" step="5" value="${esc(aj('visibilidad'))}"></label>
+  ${seg('hoy', 'Día de hoy', [['casilla', 'Toda la casilla'], ['numero', 'Solo el número']])}
+  ${seg('color', 'Color de los turnos', [['vibrante', 'Vibrante'], ['pastel', 'Pastel'], ['discreto', 'Discreto']])}
+  ${seg('turno', 'Turnos', [['simple', 'Emoji o nombre'], ['hora', 'Con hora de inicio']])}
+  ${seg('evento', 'Eventos', [['recuadro', 'Recuadro'], ['punto', 'Punto y texto']])}
+  <label class="linea"><span>Números de semana</span><input class="sw" type="checkbox" id="semanas" ${aj('semanas') === 'si' ? 'checked' : ''}></label></div>
+  <p class="ayuda">El modo oscuro se elige en cada dispositivo. El resto se comparte a través de tu hoja.</p>`;
+  const no = sinFestivo(), h = hoy(), a = +h.slice(0, 4), corta = f => deIso(f).toLocaleDateString('es-ES', {weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'});
+  const prox = festivos(a).map((x, i) => x[1] >= h ? x : festivos(a + 1)[i]), propios = vivos('festivos').sort((x, y) => x.fecha.localeCompare(y.fecha));
+  $('fest').checked = aj('festivos') === 'si';
+  $('fest-n').textContent = `Nacionales y de Andalucía: ${prox.length - no.length} de ${prox.length}`;
+  $('fest-l').innerHTML = prox.map(x => `<label class="linea"><span class="ancho">${x[2]}<small>${corta(x[1])}</small></span><input class="marca" type="checkbox" id="fe-${x[0]}" data-fe="${x[0]}" ${no.includes(x[0]) ? '' : 'checked'}></label>`).join('');
+  $('fest-p').innerHTML = propios.map(x => `<div class="linea"><span class="ancho">${esc(x.nombre)}<small>${/^\d{4}-\d\d-\d\d$/.test(x.fecha) ? corta(x.fecha) : esc(x.fecha)}${x.cadaAnio ? ', cada año' : ''}</small></span><button type="button" class="redondo" data-quitafe="${esc(x.id)}" aria-label="Quitar ${esc(x.nombre)}"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join('') || '<p class="vacio">Aún no has añadido ninguno.</p>';
+  if (foco && !document.activeElement?.id) $(foco)?.focus({preventScroll: true});
+}
 function dibujaAjustes() {
   const conectado = !!cfg.url;
-  $('v-ajustes').innerHTML = `<header class="cab"><h1>Ajustes</h1></header><div class="pagina">
-  <form class="caja" id="f-con"><h2>Hoja de Google</h2><p class="ayuda" id="con-txt"></p>
+  $('v-ajustes').innerHTML = `<header class="cab"><h1>Ajustes</h1></header><div class="pagina"><div id="aj-vista" class="pagina" style="padding:0"></div>
+  <h2>Festivos</h2><div class="grupo"><label class="linea"><span>Marcar festivos</span><input class="sw" type="checkbox" id="fest"></label></div>
+  <details class="grupo"><summary id="fest-n"></summary><div id="fest-l"></div></details>
+  <div class="grupo"><div class="linea"><span>Locales y traslados</span></div><div id="fest-p" style="border-top:1px solid var(--linea)"></div></div>
+  <form class="caja" id="f-fest"><label class="c">Nombre<input class="campo" id="fe-nom" maxlength="80" autocomplete="off" placeholder="Fiesta local"></label><label class="c">Fecha<input class="campo" type="date" id="fe-fecha"></label><label class="linea" style="padding:0"><span>Se repite cada año</span><input class="sw" type="checkbox" id="fe-cada"></label><p class="error" id="fe-err" role="alert" hidden></p><button class="boton">Añadir festivo</button></form>
+  <h2>Hoja de Google</h2><form class="caja" id="f-con"><p class="ayuda" id="con-txt"></p>
     <label class="c">Dirección de Apps Script<input class="campo" id="url" inputmode="url" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(cfg.url)}"></label>
     <label class="c">Clave de acceso<input class="campo" id="clave" type="password" autocomplete="off" value="${esc(cfg.clave)}"></label>
     <p class="error" id="con-err" hidden></p><button class="boton" id="b-con">${conectado ? 'Guardar y sincronizar' : 'Conectar'}</button>${conectado ? '<button type="button" class="boton sec" id="b-des" style="background:var(--alto)">Desconectar este dispositivo</button>' : ''}</form>
-  <div class="grupo"><label class="linea"><span>Marcar festivos</span><input class="sw" type="checkbox" id="fest" ${cfg.festivos ? 'checked' : ''}></label></div>
-  <p class="ayuda">Festivos nacionales y de Andalucía en su fecha original. No incluye los locales ni los traslados a lunes.</p>
   <p class="ayuda">Versión ${VERSION}, revisión ${REVISION}</p></div>`;
-  dibujaEstado();
+  dibujaAspecto(); dibujaEstado();
 }
 let sync = {en: false, error: ''};
 function textoEstado() {
@@ -341,11 +427,13 @@ function textoEstado() {
 }
 function dibujaEstado() { const [c, t] = textoEstado(); $('estado').className = 'estado ' + c; $('estado').lastElementChild.textContent = t; if ($('con-txt')) $('con-txt').textContent = t; }
 function dibuja() {
+  aplicaAspecto();
   for (const v of ['mes', 'turnos', 'upgrades', 'ajustes']) $('v-' + v).hidden = v !== vista;
   document.querySelectorAll('#nav button').forEach(b => b.dataset.v === vista ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   if (vista === 'mes') { const f = document.activeElement?.dataset?.f; dibujaMes(); dibujaDia(); if (f) document.querySelector(`.dia[data-f="${f}"]`)?.focus({preventScroll: true}); }
   if (vista === 'turnos') dibujaTurnos();
   if (vista === 'upgrades') dibujaUpgrades();
+  if (vista === 'ajustes' && $('aj-vista') && document.activeElement?.id !== 'vis') dibujaAspecto();
   dibujaPintar(); dibujaEstado();
 }
 function irA(v) { vista = v; if (v !== 'mes') pintando = false; if (v === 'ajustes') dibujaAjustes(); dibuja(); scrollTo(0, 0); }
@@ -465,10 +553,32 @@ $('v-turnos').addEventListener('click', e => { const b = e.target.closest('[data
 $('v-upgrades').addEventListener('submit', e => { e.preventDefault(); const t = $('mejora').value.trim(); if (!t) return; $('mejora').value = ''; cambia('mejoras', {id: nuevoId(), autor: 'Tuya', texto: t, hecha: false, borrado: false}); });
 $('v-upgrades').addEventListener('change', e => { if (e.target.dataset.hecha) cambia('mejoras', {id: e.target.dataset.hecha, hecha: e.target.checked}); });
 $('v-upgrades').addEventListener('click', e => { const b = e.target.closest('[data-quita]'); if (b) borra('mejoras', b.dataset.quita, 'Idea quitada'); });
-$('v-ajustes').addEventListener('change', e => { if (e.target.id === 'fest') { cfg.festivos = e.target.checked; guardaCfg(); } });
+const ajusta = (k, valor) => cambia('ajustes', {id: k, valor, borrado: false});
+$('v-ajustes').addEventListener('input', e => { if (e.target.id !== 'vis') return; const v = e.target.value; $('vis-n').textContent = v + ' %'; document.documentElement.style.setProperty('--fuera', v / 100); });
+$('v-ajustes').addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'vis') ajusta('visibilidad', t.value);
+  if (t.id === 'semanas') ajusta('semanas', t.checked ? 'si' : 'no');
+  if (t.id === 'fest') ajusta('festivos', t.checked ? 'si' : 'no');
+  if (t.dataset.fe) { const no = sinFestivo().filter(x => x !== t.dataset.fe); if (!t.checked) no.push(t.dataset.fe); ajusta('sinFestivo', no.join(',')); }
+});
+$('v-ajustes').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.aj === 'tema') { cfg.tema = b.dataset.v; guardaCfg(); dibuja(); }
+  else if (b.dataset.aj) ajusta(b.dataset.aj, b.dataset.v);
+  if (b.dataset.quitafe) borra('festivos', b.dataset.quitafe, 'Festivo quitado');
+});
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change', aplicaAspecto);
 $('v-ajustes').addEventListener('click', e => { if (e.target.id === 'b-des') { Object.assign(cfg, {url: '', clave: '', desde: 0, ultima: 0}); sync.error = ''; guardaCfg(); dibujaAjustes(); aviso('Desconectado. Tus datos siguen en este dispositivo'); } });
 $('v-ajustes').addEventListener('submit', async e => {
   e.preventDefault();
+  if (e.target.id === 'f-fest') {
+    const nombre = $('fe-nom').value.trim(), fecha = $('fe-fecha').value;
+    $('fe-err').hidden = !!(nombre && fecha); $('fe-err').textContent = 'Pon el nombre y la fecha.';
+    if (!nombre || !fecha) return;
+    const cadaAnio = $('fe-cada').checked; e.target.reset();
+    return cambia('festivos', {id: nuevoId(), fecha, nombre, cadaAnio, borrado: false});
+  }
   const url = $('url').value.trim(), clave = $('clave').value.trim(), mal = t => { $('con-err').textContent = t; $('con-err').hidden = false; };
   $('con-err').hidden = true;
   if (DEMO) return mal('La vista previa no puede conectarse. Hazlo en la app publicada en GitHub.');
@@ -505,7 +615,7 @@ async function sincroniza() {
       const j = await llama(cuerpo);
       for (const t of TABLAS) for (const x of j[t] || []) { const l = datos[t][x.id]; if (l?._p && l.modificado > x.modificado) continue; if (JSON.stringify(l) !== JSON.stringify(x)) cambio = true; datos[t][x.id] = x; }
       cfg.desde = j.ahora; cfg.ultima = Date.now(); guardaDatos(); guardaCfg();
-      if (!j.mas && hueco > 0) break;
+      if (!j.mas && hueco > 0) { if ((j.revision || 1) < SERVIDOR_MIN) throw Error('Falta poner el Codigo.gs nuevo en Apps Script'); break; }
     }
   } catch (e) { sync.error = e.message; }
   sync.en = false;
