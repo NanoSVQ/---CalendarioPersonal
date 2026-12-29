@@ -27,6 +27,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{background:var(--fondo)}
+html,body{overscroll-behavior:none}
 body{margin:0;background:var(--fondo);color:var(--tinta);font-size:15px;line-height:1.35;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 body:has(dialog[open]){overflow:hidden}
 button,input,textarea,select{font:inherit;color:inherit}
@@ -38,7 +39,8 @@ h1,h2,h3,p{margin:0}
 /* estructura */
 .app{min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) calc(var(--nav) + var(--abajo) + 12px) env(safe-area-inset-left,0px)}
 .vista{flex:1;display:flex;flex-direction:column}
-.cab{display:flex;align-items:center;gap:4px;padding:4px 8px 0 16px}
+/* opaca, a todo el ancho y pegada arriba: así iOS 26/27 no pinta su degradado borroso */
+.cab{position:sticky;top:0;z-index:4;background:var(--fondo);display:flex;align-items:center;gap:4px;padding:4px 8px 2px 16px}
 .cab h1{font-size:26px;line-height:1.05;font-weight:700;margin-right:auto}
 .cab h1 small{font-size:15px;font-weight:500;color:var(--suave);margin-left:2px}
 .redondo{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
@@ -49,7 +51,11 @@ h1,h2,h3,p{margin:0}
 .estado.ok i{background:var(--bien)}.estado.mal i{background:var(--mal)}.estado.mal{color:var(--mal)}
 
 /* mes */
-.mes{flex:1;display:flex;flex-direction:column;background:var(--panel);border-radius:18px 18px 0 0;overflow:hidden;touch-action:pan-y}
+.app.fija{height:100dvh;min-height:0}.app.fija .vista{min-height:0}
+.mes{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--panel);border-radius:18px 18px 0 0;overflow:hidden}
+.carril{flex:1;min-height:0;position:relative;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none;overflow-anchor:none}
+.carril::-webkit-scrollbar{display:none}
+.carril>.dias{min-height:var(--hm,100%);scroll-snap-align:start;scroll-snap-stop:always}
 .sem{display:grid;grid-template-columns:var(--cols);text-align:center;font-size:12px;font-weight:600;color:var(--suave)}
 .sem span{padding:5px 0 3px}.sem .f{background:var(--finde)}
 .dias{flex:1;display:grid;grid-template-columns:var(--cols);grid-auto-rows:minmax(88px,auto)}
@@ -87,7 +93,11 @@ h1,h2,h3,p{margin:0}
 .pagina{padding:0 16px;max-width:720px;width:100%;margin:0 auto;display:grid;gap:16px;align-content:start}
 .lista{background:var(--panel);border-radius:16px;overflow:hidden}
 .fila{width:100%;display:flex;align-items:center;gap:14px;padding:9px 14px;text-align:left;min-height:52px}
-.fila+.fila{border-top:1px solid var(--linea)}
+.fila+.fila,.desliza+.desliza{border-top:1px solid var(--linea)}
+.desliza{display:flex;position:relative;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+.desliza::-webkit-scrollbar{display:none}
+.desliza .fila{flex:0 0 100%;scroll-snap-align:start}
+.quita{flex:0 0 96px;scroll-snap-align:end;background:#d1372b;color:#fff;font-weight:700}
 .fila .txt{flex:1}.fila strong{display:block;font-weight:600;overflow-wrap:anywhere}.fila .txt span{color:var(--suave);font-size:13px;overflow-wrap:anywhere;white-space:pre-line}
 .bola{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:20px;flex:none}
 .bola.ev{border-radius:50%;border:1px solid var(--linea);background:var(--alto)}.bola.ev:empty{width:16px;height:16px;margin:0 10px;border-color:var(--suave)}
@@ -163,10 +173,11 @@ dialog::backdrop{background:#0009}
   .app{padding-bottom:16px;padding-left:104px;padding-right:20px}
   .nav{left:16px;top:16px;bottom:auto;transform:none;width:76px;height:auto;grid-template-columns:1fr;border-radius:24px;gap:4px;box-shadow:none}
   .nav button{height:58px;border-radius:19px}
-  #v-mes{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0 20px;grid-template-rows:auto auto 1fr}
+  #v-mes{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0 20px;grid-template-rows:auto auto minmax(0,1fr)}
   #v-mes .cab,#v-mes .estado{grid-column:1}
-  .mes{border-radius:18px;grid-column:1;min-height:560px}
-  .lado{display:block;grid-column:2;grid-row:1/4;padding-top:12px}
+  .mes{border-radius:18px;grid-column:1}
+  .app.fija{min-height:600px}
+  .lado{display:block;overflow-y:auto;grid-column:2;grid-row:1/4;padding-top:12px}
   .lado .tapa{padding-left:0;background:none;position:static}.lado .cuerpo{padding:0}.lado [data-cerrar]{display:none}
   .cab{padding-top:10px}
   .dia{padding:3px 5px 5px}.dia:hover{box-shadow:inset 0 0 0 1px var(--suave)}.dia.sel{box-shadow:inset 0 0 0 2px var(--tinta)}
@@ -176,6 +187,10 @@ dialog::backdrop{background:#0009}
   .pintar{left:104px;right:380px;bottom:20px;border:1px solid var(--linea);border-radius:18px;padding-bottom:12px}
   dialog{margin:auto;border-radius:22px;max-height:90dvh}
   .aviso{bottom:28px}
+}
+@media(hover:hover) and (pointer:fine){
+  .desliza{overflow:hidden}.quita{position:absolute;right:0;top:0;bottom:0;width:84px;opacity:0}
+  .desliza:hover .quita,.quita:focus-visible{opacity:1}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -192,7 +207,7 @@ dialog::backdrop{background:#0009}
     <button class="estado" id="estado"><i></i><span></span></button>
     <section class="mes" id="mes" aria-label="Mes">
       <div class="sem" id="sem" aria-hidden="true"></div>
-      <div class="dias" id="dias"></div>
+      <div class="carril" id="dias"></div>
     </section>
     <aside class="lado" id="lado" aria-label="Día seleccionado"></aside>
     <button class="lapiz" id="lapiz" aria-label="Pintar turnos en varios días"><svg viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM13.500 6.500l4 4"/></svg></button>
@@ -215,7 +230,7 @@ dialog::backdrop{background:#0009}
 <script>
 {
 const VERSION = '20261229';
-const REVISION = 4;               // cambios publicados el mismo día
+const REVISION = 5;               // cambios publicados el mismo día
 const DEMO = false;               // true solo en la vista previa: usa datos inventados y no guarda nada
 const ZONA = 'Europe/Madrid';
 const COLORES = ['#e5533f','#9b4db5','#7de383','#f7f7f7','#6fc0f2','#fbe18f','#f5c063','#dcdcdc','#e794b0','#2f6fde','#1fa79a','#6b6b73'];
@@ -334,23 +349,59 @@ function aplicaAspecto() {
   r.style.setProperty('--fuera', v / 100); r.style.setProperty('--fuerap', v + '%');
   document.querySelector('meta[name=theme-color]').content = (t ? t === 'dark' : matchMedia('(prefers-color-scheme:dark)').matches) ? '#000000' : '#ffffff';
 }
-function dibujaMes() {
-  const {a, m} = ver, ini = new Date(a, m, 1, 12), hueco = (ini.getDay() + 6) % 7, total = Math.ceil((hueco + new Date(a, m + 1, 0).getDate()) / 7) * 7;
-  const desde = mas(iso(ini), -hueco), h = hoy(), hasta = mas(desde, total - 1), regs = vivos('registros').filter(r => r.fecha >= desde && r.fecha <= hasta);
-  $('titulo').innerHTML = `${MESES[m]} <small>${a}</small>`;
-  const ns = aj('semanas') === 'si';
-  $('mes').style.setProperty('--cols', (ns ? '20px ' : '') + 'repeat(7,minmax(0,1fr))');
-  $('sem').innerHTML = (ns ? '<span></span>' : '') + [...'LMXJVSD'].map((d, i) => `<span${i > 4 ? ' class="f"' : ''}>${d}</span>`).join('');
-  $('dias').innerHTML = Array.from({length: total}, (_, i) => {
-    const f = mas(desde, i), rs = delDia(f, regs), fe = festivo(f), cl = ['dia', i % 7 > 4 && 'fs', fe && 'fe', +f.slice(5, 7) !== m + 1 && 'fuera', f === h && claseHoy(), f === sel && 'sel'].filter(Boolean).join(' ');
+/* Meses en vertical: 121 paneles, y solo tienen contenido los que están cerca del visible */
+const LADO = 60, nMes = () => ver.a * 12 + ver.m;
+let base = 0, meta = null, rueda = false, tRueda, llenos = new Set();
+function htmlMes(n) {
+  const a = Math.floor(n / 12), m = n % 12, ini = new Date(a, m, 1, 12), hueco = (ini.getDay() + 6) % 7, total = Math.ceil((hueco + new Date(a, m + 1, 0).getDate()) / 7) * 7;
+  const desde = mas(iso(ini), -hueco), h = hoy(), hasta = mas(desde, total - 1), regs = vivos('registros').filter(r => r.fecha >= desde && r.fecha <= hasta), ns = aj('semanas') === 'si';
+  return Array.from({length: total}, (_, i) => {
+    const f = mas(desde, i), rs = delDia(f, regs), fe = festivo(f), cl = ['dia', i % 7 > 4 && 'fs', fe && 'fe', +f.slice(5, 7) !== m + 1 && 'fuera', f === h && +f.slice(5, 7) === m + 1 && claseHoy(), f === sel && 'sel'].filter(Boolean).join(' ');
     const dice = [largo(f), f === h && 'hoy', fe, ...rs.map(r => r.titulo || r.emoji)].filter(Boolean).join(', ');
     return `${ns && i % 7 === 0 ? `<span class="ns" aria-label="Semana ${semanaIso(f)}">${semanaIso(f)}</span>` : ''}<button class="${cl}" data-f="${f}" aria-label="${esc(dice)}"><span class="n${rs.some(r => r.nota || r.ubicacion) ? ' nota' : ''}">${+f.slice(8)}</span>${rs.map(fichaMes).join('')}</button>`;
   }).join('');
 }
+const dibujaTitulo = () => { $('titulo').innerHTML = `${MESES[ver.m]} <small>${ver.a}</small>`; };
+const panel = () => $('dias').children[nMes() - base];
+function visible() { const c = $('dias'), y = c.scrollTop + c.clientHeight / 2; let i = Math.min(c.children.length - 1, Math.max(0, nMes() - base)); while (i > 0 && c.children[i].offsetTop > y) i--; while (i < c.children.length - 1 && c.children[i + 1].offsetTop <= y) i++; return i; }
+function coloca(suave) {
+  const c = $('dias'), p = panel(); if (!p || !c.clientHeight) return;
+  meta = suave ? nMes() : null; c.scrollTo({top: p.offsetTop, behavior: suave ? 'smooth' : 'instant'});
+}
+function rellena() {
+  const c = $('dias'), act = nMes() - base, p = c.children[act], antes = p.offsetTop - c.scrollTop;
+  for (const i of [...llenos]) if (Math.abs(i - act) > 2) { c.children[i].innerHTML = ''; llenos.delete(i); }
+  for (let i = Math.max(0, act - 2); i <= Math.min(c.children.length - 1, act + 2); i++) { c.children[i].innerHTML = htmlMes(base + i); llenos.add(i); }
+  const d = p.offsetTop - c.scrollTop - antes; if (Math.abs(d) > 1) c.scrollTop += d;     // un mes más alto por encima no debe mover el actual
+}
+function dibujaMes() {
+  const c = $('dias'), ns = aj('semanas') === 'si';
+  dibujaTitulo();
+  $('mes').style.setProperty('--cols', (ns ? '20px ' : '') + 'repeat(7,minmax(0,1fr))');
+  $('sem').innerHTML = (ns ? '<span></span>' : '') + [...'LMXJVSD'].map((d, i) => `<span${i > 4 ? ' class="f"' : ''}>${d}</span>`).join('');
+  if (Math.abs(nMes() - base - LADO) > LADO - 4) { base = nMes() - LADO; llenos.clear(); c.innerHTML = '<div class="dias"></div>'.repeat(LADO * 2 + 1); }
+  rellena();
+  if (!rueda && meta === null && visible() !== nMes() - base) coloca();
+}
+function finRueda() {
+  rueda = false; meta = null; const i = visible();
+  if (i !== nMes() - base) { ver = {a: Math.floor((base + i) / 12), m: (base + i) % 12}; }
+  dibujaMes();
+}
+$('dias').addEventListener('scroll', () => {
+  if (vista !== 'mes') return;
+  rueda = true; clearTimeout(tRueda); tRueda = setTimeout(finRueda, 160);
+  if (meta !== null) return;
+  const i = visible(); if (i === nMes() - base) return;
+  ver = {a: Math.floor((base + i) / 12), m: (base + i) % 12}; dibujaTitulo();
+  for (const j of [i, i + 1, i - 1]) if (j >= 0 && $('dias').children[j] && !llenos.has(j)) { $('dias').children[j].innerHTML = htmlMes(base + j); llenos.add(j); }
+}, {passive: true});
+for (const ev of ['touchstart', 'wheel']) $('dias').addEventListener(ev, () => { meta = null; }, {passive: true});
+new ResizeObserver(() => { const c = $('dias'); if (!c.clientHeight) return; c.style.setProperty('--hm', c.clientHeight + 'px'); coloca(); }).observe($('dias'));
 function htmlDia() {
   const rs = delDia(sel, vivos('registros')), fe = festivo(sel);
   return `<div class="tapa"><div style="margin-right:auto"><h2>${esc(largo(sel))}</h2>${fe ? `<p class="ayuda">${esc(fe)}</p>` : ''}</div><button class="redondo" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="cuerpo"><div class="lista">${rs.map(r => `<button class="fila" data-editar="${esc(r.id)}"><span class="bola ${r.clase === 'evento' ? 'ev' : ''}" style="${pinta(r.color)}">${esc(r.emoji)}</span><span class="txt"><strong>${esc(r.titulo || 'Sin título')}</strong><span>${esc([horas(r), r.ubicacion, r.nota].filter(Boolean).join('\n'))}</span></span><span class="ayuda">${duracion(r)}</span></button>`).join('') || '<p class="vacio">No hay nada este día. Añade un turno o un evento.</p>'}</div>
+  <div class="cuerpo"><div class="lista">${rs.map(r => `<div class="desliza"><button class="fila" data-editar="${esc(r.id)}"><span class="bola ${r.clase === 'evento' ? 'ev' : ''}" style="${pinta(r.color)}">${esc(r.emoji)}</span><span class="txt"><strong>${esc(r.titulo || 'Sin título')}</strong><span>${esc([horas(r), r.ubicacion, r.nota].filter(Boolean).join('\n'))}</span></span><span class="ayuda">${duracion(r)}</span></button><button class="quita" data-quita="${esc(r.id)}" aria-label="Eliminar ${esc(r.titulo || r.emoji)}">Eliminar</button></div>`).join('') || '<p class="vacio">No hay nada este día. Añade un turno o un evento.</p>'}</div>
   <div class="doble"><button class="boton" data-nuevo="turno">Añadir turno</button><button class="boton sec" data-nuevo="evento">Añadir evento</button></div></div>`;
 }
 const dibujaDia = () => { const h = htmlDia(); $('lado').innerHTML = h; $('dia-in').innerHTML = h; };
@@ -428,16 +479,17 @@ function textoEstado() {
 function dibujaEstado() { const [c, t] = textoEstado(); $('estado').className = 'estado ' + c; $('estado').lastElementChild.textContent = t; if ($('con-txt')) $('con-txt').textContent = t; }
 function dibuja() {
   aplicaAspecto();
+  document.querySelector('.app').classList.toggle('fija', vista === 'mes');
   for (const v of ['mes', 'turnos', 'upgrades', 'ajustes']) $('v-' + v).hidden = v !== vista;
   document.querySelectorAll('#nav button').forEach(b => b.dataset.v === vista ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  if (vista === 'mes') { const f = document.activeElement?.dataset?.f; dibujaMes(); dibujaDia(); if (f) document.querySelector(`.dia[data-f="${f}"]`)?.focus({preventScroll: true}); }
+  if (vista === 'mes') { const f = document.activeElement?.dataset?.f; dibujaMes(); dibujaDia(); if (f) panel()?.querySelector(`.dia[data-f="${f}"]`)?.focus({preventScroll: true}); }
   if (vista === 'turnos') dibujaTurnos();
   if (vista === 'upgrades') dibujaUpgrades();
   if (vista === 'ajustes' && $('aj-vista') && document.activeElement?.id !== 'vis') dibujaAspecto();
   dibujaPintar(); dibujaEstado();
 }
 function irA(v) { vista = v; if (v !== 'mes') pintando = false; if (v === 'ajustes') dibujaAjustes(); dibuja(); scrollTo(0, 0); }
-function mueve(n) { const d = new Date(ver.a, ver.m + n, 1); ver = {a: d.getFullYear(), m: d.getMonth()}; dibuja(); }
+function mueve(n) { const d = new Date(ver.a, ver.m + n, 1); ver = {a: d.getFullYear(), m: d.getMonth()}; meta = nMes(); dibuja(); coloca(Math.abs(visible() - nMes() + base) < 2 && !matchMedia('(prefers-reduced-motion:reduce)').matches); }
 
 let tAviso;
 function aviso(txt, deshacer) {
@@ -493,7 +545,7 @@ function guardaForm() {
   if (b.titulo) b.titulo = b.titulo.trim();
   const {_p, gcalId, gcalEstado, ...limpio} = b;
   $('d-form').close();
-  if (r) { sel = b.fecha; ver = {a: +sel.slice(0, 4), m: +sel.slice(5, 7) - 1}; cambia('registros', limpio); return; }
+  if (r) { meta = null; rueda = false; sel = b.fecha; ver = {a: +sel.slice(0, 4), m: +sel.slice(5, 7) - 1}; cambia('registros', limpio); return; }
   limpio.nombre = b.nombre.trim();
   pon('plantillas', limpio);
   vivos('registros').filter(x => x.plantillaId === b.id && (x.titulo !== limpio.nombre || x.color !== limpio.color || x.emoji !== limpio.emoji)).forEach(x => pon('registros', {id: x.id, titulo: limpio.nombre, color: limpio.color, emoji: limpio.emoji}));
@@ -536,12 +588,13 @@ for (const id of ['lado', 'dia-in']) $(id).addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if ('cerrar' in t.dataset) $('d-dia').close();
   if (t.dataset.nuevo) nuevoReg(t.dataset.nuevo);
+  if (t.dataset.quita) { const x = datos.registros[t.dataset.quita]; return borra('registros', x.id, x.clase === 'turno' ? 'Turno eliminado' : 'Evento eliminado'); }
   if (t.dataset.editar) { const r = datos.registros[t.dataset.editar]; abreForm(r.clase, r); }
 });
 for (const id of ['d-dia', 'd-form']) { $(id).addEventListener('click', e => { if (e.target === $(id) && id === 'd-dia') $(id).close(); }); $(id).addEventListener('close', () => { if ($(id).contains($('aviso'))) document.body.append($('aviso')); }); }
 $('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) irA(b.dataset.v); });
 $('b-ant').onclick = () => mueve(-1); $('b-sig').onclick = () => mueve(1);
-$('b-hoy').onclick = () => { sel = hoy(); ver = {a: +sel.slice(0, 4), m: +sel.slice(5, 7) - 1}; dibuja(); };
+$('b-hoy').onclick = () => { meta = null; rueda = false; sel = hoy(); ver = {a: +sel.slice(0, 4), m: +sel.slice(5, 7) - 1}; dibuja(); };
 $('estado').onclick = () => cfg.url ? sincroniza() : irA('ajustes');
 $('lapiz').onclick = () => { pintando = true; dibuja(); };
 $('pintar').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if ('fin' in b.dataset) pintando = false; else pincel = b.dataset.pincel; dibujaPintar(); });
